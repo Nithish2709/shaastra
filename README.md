@@ -1,13 +1,8 @@
-# SHAASTRA 2027 — Agent 2 (Investigate Agent) Backend
+# SHAASTRA 2027 — Self-Healing Platform Backends
 
-Backend library and CLI for **Agent 2 (Investigate Agent)** of the SHAASTRA 2027 Self-Healing Platform, built with Python 3.11+ and Pydantic v2.
-
-- Reads Agent 1's normalized observation JSON.
-- Tests competing failure hypotheses against local read-only fixture files using YAML playbooks.
-- Builds a chronological timeline and dependency/blast-radius graph.
-- Quarantines prompt-injection text and redacts secrets/PII before writing outputs or traces.
-- Writes an investigation package JSON for Agent 3 (`out/<run_id>_investigate_loop<N>.json`) and an append-only JSONL trace (`traces/<trace_id>_investigate_loop<N>.jsonl`).
-- Purely rule-based with no LLM or network calls.
+Python 3.11+ / Pydantic v2 backend libraries and CLIs for:
+- **Agent 2 (`investigate_agent`)** — read-only rule-based investigation over local fixtures.
+- **Agent 3 (`diagnose_agent`)** — diagnosis and human-approval package generator using Groq (with offline rule-based fallback).
 
 ## Installation
 
@@ -15,26 +10,38 @@ Backend library and CLI for **Agent 2 (Investigate Agent)** of the SHAASTRA 2027
 pip install -r requirements.txt
 ```
 
-## Usage
+For Agent 3 with Groq, copy `.env.example` to `.env` and set `GROQ_API_KEY`, `GROQ_MODEL`, and `GROQ_TIMEOUT_SECONDS`.
 
-Run loop 0 (initial investigation):
+## Agent 2 — Investigate Agent
 
 ```bash
 python -m investigate_agent.agent --input investigate_agent/fixtures/agent1_input.json --out out/ --loop 0
-```
-
-Run loop 1 (targeted retry, skipping previously rejected hypotheses):
-
-```bash
 python -m investigate_agent.agent --input investigate_agent/fixtures/agent1_input.json --out out/ --loop 1 --focus-directive targeted_retry
 ```
+
+Adding a new playbook YAML under `investigate_agent/playbooks/<playbook_id>.yaml` requires no code changes.
+
+## Agent 3 — Diagnose & Approval Agent
+
+With Groq (falls back to offline automatically if `GROQ_API_KEY` or `GROQ_MODEL` is unset):
+
+```bash
+python -m diagnose_agent.agent --input fixtures/agent2_output.json --out out/ --provider groq
+```
+
+Explicit offline mode:
+
+```bash
+python -m diagnose_agent.agent --input fixtures/agent2_output.json --out out/ --provider offline
+```
+
+Outputs:
+- `out/<incident_id>_approval.json`
+- `out/<incident_id>_approval.md` (rendered strictly from the JSON package)
+- `traces/<trace_id>_diagnose.jsonl`
 
 ## Running Tests
 
 ```bash
-pytest
+pytest -v
 ```
-
-## Adding a New Playbook
-
-Drop a new YAML file into `investigate_agent/playbooks/<playbook_id>.yaml` with `failure_class`, `default_window_minutes`, and `hypotheses` (each with `id`, `statement`, `focus_area`, and `checks`). No code changes are required.
