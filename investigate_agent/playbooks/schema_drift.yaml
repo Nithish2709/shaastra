@@ -1,0 +1,44 @@
+failure_class: schema_drift
+default_window_minutes: 15
+hypotheses:
+  - id: hyp_schema_change
+    statement: An incompatible schema change was introduced before the failure.
+    focus_area: schema
+    checks:
+      - source: git_commits
+        query_params:
+          keywords_any: ["schema", "column", "migration"]
+        supports_if:
+          has_records: true
+        contradicts_if: {}
+      - source: logs
+        query_params:
+          keywords_any: ["schema", "column", "type"]
+        supports_if:
+          keywords_any: ["mismatch", "missing", "error"]
+        contradicts_if:
+          tags_any: ["schema_ok"]
+
+  - id: hyp_config_change
+    statement: A configuration update altered serialization or contract settings.
+    focus_area: config
+    checks:
+      - source: config
+        query_params: {}
+        supports_if:
+          field_equals:
+            config_drift_detected: true
+        contradicts_if:
+          field_equals:
+            config_drift_detected: false
+
+  - id: hyp_prior_schema_incident
+    statement: A similar schema issue occurred in prior incident history.
+    focus_area: history
+    checks:
+      - source: past_incidents
+        query_params:
+          failure_class: schema_drift
+        supports_if:
+          has_records: true
+        contradicts_if: {}

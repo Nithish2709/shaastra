@@ -1,0 +1,22 @@
+{
+  "artifact_id": "art_cfg_001",
+  "component_id": "daily_billing_etl",
+  "timestamp_utc": "2026-12-23T17:50:12Z",
+  "source_ts_utc": "2026-12-23T17:50:12Z",
+  "ingested_ts_utc": "2026-12-23T17:50:25Z",
+  "current": {
+    "db.host": "billing-db-new.internal",
+    "db.port": 5433,
+    "db.pool_size": 100,
+    "db.timeout_seconds": 30
+  },
+  "previous": {
+    "db.host": "billing-db-prod.internal",
+    "db.port": 5432,
+    "db.pool_size": 100,
+    "db.timeout_seconds": 30
+  },
+  "changed_keys": ["db.host", "db.port"],
+  "config_drift_detected": true,
+  "summary": "Config drift detected on db.host (billing-db-prod.internal -> billing-db-new.internal) and db.port (5432 -> 5433)."
+}

@@ -1,0 +1,81 @@
+failure_class: connection_failure
+default_window_minutes: 15
+hypotheses:
+  - id: hyp_config_drift
+    statement: A recent configuration change altered a connection endpoint, host, or port.
+    focus_area: config
+    checks:
+      - source: config
+        query_params: {}
+        supports_if:
+          field_equals:
+            config_drift_detected: true
+        contradicts_if:
+          field_equals:
+            config_drift_detected: false
+      - source: git_commits
+        query_params:
+          change_type: config_change
+        supports_if:
+          has_records: true
+        contradicts_if: {}
+
+  - id: hyp_pool_exhaustion
+    statement: Connection pool exhaustion or elevated connection error rate caused timeouts.
+    focus_area: capacity
+    checks:
+      - source: metrics
+        query_params:
+          keywords_any: ["connection", "pool"]
+        supports_if:
+          field_equals:
+            anomaly: true
+        contradicts_if: {}
+      - source: logs
+        query_params:
+          tags_any: ["pool_exhausted", "connection_timeout"]
+        supports_if:
+          has_records: true
+        contradicts_if: {}
+
+  - id: hyp_upstream_freshness
+    statement: Upstream data freshness delay triggered the downstream failure.
+    focus_area: upstream
+    checks:
+      - source: metrics
+        query_params:
+          keywords_any: ["freshness", "lag"]
+        supports_if:
+          field_equals:
+            anomaly: true
+        contradicts_if:
+          field_equals:
+            anomaly: false
+
+  - id: hyp_schema_mismatch
+    statement: Schema incompatibility caused processing errors during execution.
+    focus_area: schema
+    checks:
+      - source: logs
+        query_params:
+          tags_any: ["schema_mismatch", "schema_error", "schema_ok"]
+        supports_if:
+          tags_any: ["schema_mismatch", "schema_error"]
+        contradicts_if:
+          tags_any: ["schema_ok"]
+
+  - id: hyp_prior_recurrence
+    statement: This incident matches a previously observed failure pattern with repeated failed runs.
+    focus_area: history
+    checks:
+      - source: past_incidents
+        query_params: {}
+        supports_if:
+          has_records: true
+        contradicts_if: {}
+      - source: execution_history
+        query_params:
+          status: failed
+        supports_if:
+          min_records: 2
+        contradicts_if: {}

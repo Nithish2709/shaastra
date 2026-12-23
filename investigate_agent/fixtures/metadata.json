@@ -1,0 +1,19 @@
+{
+  "artifact_id": "art_meta_001",
+  "component_id": "daily_billing_etl",
+  "timestamp_utc": "2026-12-23T18:00:00Z",
+  "source_ts_utc": "2026-12-23T18:00:00Z",
+  "ingested_ts_utc": "2026-12-23T18:00:02Z",
+  "upstream": ["raw_events_gcs"],
+  "downstream": ["rev_dashboard_bq"],
+  "sla": [
+    {
+      "name": "daily_billing_freshness_sla",
+      "target_utc": "2026-12-23T20:00:00Z",
+      "owner": "ops@example.com",
+      "breach_risk": "high"
+    }
+  ],
+  "schema_version": "v14",
+  "summary": "Lineage metadata: upstream raw_events_gcs, downstream rev_dashboard_bq, SLA daily_billing_freshness_sla target 20:00Z."
+}

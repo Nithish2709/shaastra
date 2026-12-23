@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "run_20261223_billing_001",
+  "incident_id": "inc_20261223_001",
+  "playbook_id": "connection_failure",
+  "first_affected_component": "daily_billing_etl",
+  "classification": "db_connection_timeout",
+  "failure_domain": "data_pipeline",
+  "severity": "high",
+  "loop_count": 0,
+  "focus_directive": "initial",
+  "previously_rejected_hypotheses": [],
+  "security_flags": [],
+  "event_timestamp_utc": "2026-12-23T18:15:12Z",
+  "agent1_extra_note": "passed through via extra=allow",
+  "evidence_envelopes": [
+    {
+      "artifact_id": "art_alert_001",
+      "source_category": "alert",
+      "source_system": "airflow",
+      "source_ts_utc": "2026-12-23T18:15:12Z",
+      "ingested_ts_utc": "2026-12-23T18:15:15Z",
+      "read_only_verified": true,
+      "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mime_type": "application/json",
+      "parse_status": "parsed",
+      "fingerprint": "fp_billing_db_timeout_001",
+      "structured_payload": {
+        "component_id": "daily_billing_etl",
+        "event_type": "alert",
+        "error_class": "OperationalError",
+        "timeout_seconds": 30,
+        "owner": "ops@example.com"
+      },
+      "unstructured_summary": "Airflow DAG daily_billing_etl task extract_billing failed with database connection timeout.",
+      "security": {
+        "classification": "internal",
+        "redaction_required": true
+      },
+      "lineage_hints": {
+        "upstream": ["raw_events_gcs"],
+        "downstream": ["rev_dashboard_bq"]
+      },
+      "extra_envelope_meta": "kept"
+    }
+  ]
+}

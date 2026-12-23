@@ -1,0 +1,14 @@
+[
+  {
+    "artifact_id": "art_inc_001",
+    "incident_id": "inc_20261114_007",
+    "timestamp_utc": "2026-11-14T18:22:00Z",
+    "source_ts_utc": "2026-11-14T18:22:00Z",
+    "ingested_ts_utc": "2026-11-14T18:22:05Z",
+    "component_id": "daily_billing_etl",
+    "failure_class": "connection_failure",
+    "root_cause": "DB host config key pointed to wrong endpoint/port after config rollout.",
+    "resolution": "Reverted db.host and db.port to verified primary endpoint.",
+    "summary": "Similar DB connection timeout caused by misconfigured db.host/db.port key."
+  }
+]

@@ -1,0 +1,40 @@
+failure_class: freshness_delay
+default_window_minutes: 15
+hypotheses:
+  - id: hyp_upstream_lag
+    statement: Upstream data source arrived late or stalled beyond its SLA.
+    focus_area: upstream
+    checks:
+      - source: metrics
+        query_params:
+          keywords_any: ["freshness", "lag", "latency"]
+        supports_if:
+          field_equals:
+            anomaly: true
+        contradicts_if:
+          field_equals:
+            anomaly: false
+
+  - id: hyp_recent_failed_runs
+    statement: Consecutive failed executions delayed downstream publication.
+    focus_area: history
+    checks:
+      - source: execution_history
+        query_params:
+          status: failed
+        supports_if:
+          min_records: 2
+        contradicts_if: {}
+
+  - id: hyp_config_schedule_change
+    statement: A configuration or commit changed pipeline scheduling or endpoints.
+    focus_area: config
+    checks:
+      - source: config
+        query_params: {}
+        supports_if:
+          field_equals:
+            config_drift_detected: true
+        contradicts_if:
+          field_equals:
+            config_drift_detected: false

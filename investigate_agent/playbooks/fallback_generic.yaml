@@ -1,0 +1,52 @@
+failure_class: generic
+default_window_minutes: 15
+hypotheses:
+  - id: hyp_recent_change
+    statement: A recent code or configuration change correlates with the failure window.
+    focus_area: config
+    checks:
+      - source: git_commits
+        query_params: {}
+        supports_if:
+          has_records: true
+        contradicts_if: {}
+      - source: config
+        query_params: {}
+        supports_if:
+          field_equals:
+            config_drift_detected: true
+        contradicts_if:
+          field_equals:
+            config_drift_detected: false
+
+  - id: hyp_runtime_anomaly
+    statement: Error logs or metric anomalies confirm an active component degradation.
+    focus_area: capacity
+    checks:
+      - source: logs
+        query_params: {}
+        supports_if:
+          keywords_any: ["error", "timeout", "failed"]
+        contradicts_if: {}
+      - source: metrics
+        query_params: {}
+        supports_if:
+          field_equals:
+            anomaly: true
+        contradicts_if: {}
+
+  - id: hyp_historical_pattern
+    statement: Execution history or past incidents show a recurring failure pattern.
+    focus_area: history
+    checks:
+      - source: execution_history
+        query_params:
+          status: failed
+        supports_if:
+          min_records: 2
+        contradicts_if: {}
+      - source: past_incidents
+        query_params: {}
+        supports_if:
+          has_records: true
+        contradicts_if: {}
